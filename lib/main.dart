@@ -4,9 +4,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 
 void main() async {
+
+  const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  const supabasePublishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+
   await Supabase.initialize(
-      url: 'https://wqujzslljkcrfdpjxmnq.supabase.co',
-    publishableKey: 'sb_publishable_9GClVXWmb3l7gqwLdGDKeA_iO0ITlPO',
+      url: supabaseUrl,
+    publishableKey: supabasePublishableKey,
   );
 
   runApp(const MyApp());
