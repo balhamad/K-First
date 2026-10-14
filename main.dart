@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -14,19 +16,22 @@ class ConnectionCheckPage extends StatefulWidget {
 }
 
 class _ConnectionCheckPageState extends State<ConnectionCheckPage> {
-  late Future<void> _future;
+  late Future<List<Map<String, dynamic>>> _future;
 
   @override
   void initState() {
     super.initState();
-    _future = _checkConnection();
+    _future = _fetchUsers();
   }
 
-  Future<void> _checkConnection() async {
-    await dotenv.load(fileName: '.env');
+  Future<List<Map<String, dynamic>>> _fetchUsers() async {
+    if (!dotenv.isInitialized) {
+      await dotenv.load(fileName: '.env');
+    }
+
     final supabaseUrl = dotenv.env['SUPABASE_URL']?.trim();
-    final supabasePublishableKey =
-        dotenv.env['SUPABASE_PUBLISHABLE_KEY']?.trim();
+    final supabasePublishableKey = dotenv.env['SUPABASE_PUBLISHABLE_KEY']
+        ?.trim();
 
     if (supabaseUrl == null ||
         supabaseUrl.isEmpty ||
@@ -37,88 +42,85 @@ class _ConnectionCheckPageState extends State<ConnectionCheckPage> {
 
     final response = await http
         .get(
-          Uri.parse('$supabaseUrl/auth/v1/settings'),
-          headers: {'apikey': supabasePublishableKey},
+          Uri.parse('$supabaseUrl/rest/v1/User?select=*'),
+          headers: {
+            'apikey': supabasePublishableKey,
+            'Authorization': 'Bearer $supabasePublishableKey',
+          },
         )
         .timeout(const Duration(seconds: 15));
 
     if (response.statusCode != 200) {
       throw Exception(
-        'Supabase Auth returned HTTP ${response.statusCode}: ${response.body}',
+        'Supabase User query returned HTTP ${response.statusCode}: '
+        '${response.body}',
       );
     }
+
+    final rows = jsonDecode(response.body);
+    if (rows is! List) {
+      throw const FormatException('Supabase returned an unexpected response.');
+    }
+
+    return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Supabase connection')),
-      body: FutureBuilder<void>(
+      appBar: AppBar(
+        title: const Text('Supabase User table'),
+        actions: [
+          IconButton(
+            onPressed: _refresh,
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh',
+          ),
+        ],
+      ),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _future,
         builder: (context, snapshot) {
-          final isLoading = snapshot.connectionState == ConnectionState.waiting;
-          final error = snapshot.hasError ? snapshot.error.toString() : null;
-          final isConnected = !isLoading && error == null;
-          final color = isLoading
-              ? Theme.of(context).colorScheme.primary
-              : isConnected
-                  ? Colors.green
-                  : Theme.of(context).colorScheme.error;
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  'Could not read the User table:\n${snapshot.error}',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
+          }
 
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (isLoading)
-                    const CircularProgressIndicator()
-                  else
-                    Icon(
-                      isConnected ? Icons.cloud_done : Icons.cloud_off,
-                      color: color,
-                      size: 64,
-                    ),
-                  const SizedBox(height: 16),
-                  Text(
-                    isLoading
-                        ? 'Checking Supabase connection...'
-                        : isConnected
-                            ? 'Supabase Auth is reachable'
-                            : 'Supabase Auth check failed',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: color,
-                    ),
-                  ),
-                  if (error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(error, textAlign: TextAlign.center),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'This check does not create a user or access database '
-                      'tables. Verify the URL, publishable key, and network.',
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  OutlinedButton.icon(
-                    onPressed: isLoading
-                        ? null
-                        : () {
-                            setState(() {
-                              _future = _checkConnection();
-                            });
-                          },
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Check again'),
-                  ),
-                ],
+          final rows = snapshot.data!;
+          if (rows.isEmpty) {
+            return const Center(
+              child: Text('Connected. The User table is empty.'),
+            );
+          }
+
+          return ListView.builder(
+            itemCount: rows.length,
+            itemBuilder: (context, index) => Card(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  const JsonEncoder.withIndent('  ').convert(rows[index]),
+                ),
               ),
             ),
           );
         },
       ),
     );
+  }
+
+  void _refresh() {
+    setState(() => _future = _fetchUsers());
   }
 }
