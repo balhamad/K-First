@@ -116,7 +116,7 @@ class SavedScreen extends StatelessWidget {
             Expanded(
               child: Container(
                 width: double.infinity,
-                color: const Color(0xFF0821FF).withOpacity(0.06), 
+                color: const Color(0xFF0821FF).withValues(alpha: 0.06), 
                 child: Image.asset(
                   imagePath,
                   fit: BoxFit.cover,

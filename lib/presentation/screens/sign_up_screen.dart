@@ -20,14 +20,14 @@ class SignUpScreen extends StatelessWidget {
               right: 0,
               bottom: 0,
               child: Image.asset(
-                'assets/bee_trail_signup.png',
+                'assets/buzzing trail 3.png',
                 fit: BoxFit.cover,
               ),
             ),
 
             // 2. Main Scrollable Form Content
             Center(
-              child: Container(
+              child: SizedBox(
                 width: screenSize.width > 450 ? 400 : screenSize.width,
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: 26.0, vertical: 20.0),

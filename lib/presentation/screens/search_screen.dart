@@ -135,7 +135,7 @@ class _SearchScreenState extends State<SearchScreen> {
       child: ChoiceChip(
         label: Text(label, style: const TextStyle(fontFamily: 'Alata', fontSize: 13, color: Color(0xFF110C26))),
         selected: false,
-        backgroundColor: const Color(0xFFFFCD6B).withOpacity(0.2),
+        backgroundColor: const Color(0xFFFFCD6B).withValues(alpha: 0.2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         onSelected: (bool selected) {},
       ),
