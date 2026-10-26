@@ -261,13 +261,13 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
               // 7. Bee Trail Decorative Graphic Asset Background
               Positioned(
-                left: 20,
+                left: 10,
                 right: 0,
                 top: 350,
                 child: Opacity(
                   opacity: 0.9,
                   child: Image.asset(
-                    'assets/verification_bee_trail.png',
+                    'assets/bee trails  1.png',
                     height: 300,
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) =>
@@ -275,7 +275,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                   ),
                 ),
               ),
-
+          
               // 8. Custom Numeric Keypad
               Positioned(
                 left: 0,

@@ -10,7 +10,7 @@ class SignInScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Center( // Centers the entire card on wider screens like desktops
-        child: Container(
+        child: SizedBox(
           width: screenSize.width > 450 ? 400 : screenSize.width, // Limits max-width on computers
           height: screenSize.height,
           child: SingleChildScrollView(
@@ -27,7 +27,7 @@ class SignInScreen extends StatelessWidget {
                     child: SizedBox(
                       width: 380, // Lock asset scale so it doesn't distort on wide windows
                       child: Image.asset(
-                        'assets/bee_trail_slanted.png', 
+                        'assets/buzzing trail 2 .png',
                         fit: BoxFit.contain,
                       ),
                     ),
@@ -122,7 +122,7 @@ class SignInScreen extends StatelessWidget {
                                   child: Switch(
                                     value: true,
                                     activeThumbColor: const Color(0xFFFF9500),
-                                    trackColor: WidgetStateProperty.all(const Color(0xFFFF9500).withOpacity(0.3)),
+                                    trackColor: WidgetStateProperty.all(const Color(0xFFFF9500).withValues(alpha: 0.3)),
                                     onChanged: (bool val) {},
                                   ),
                                 ),

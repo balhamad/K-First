@@ -305,7 +305,7 @@ class HomeWelcomeScreen extends StatelessWidget {
                           children: [
                             Positioned(
                               left: 24,
-                              top: 9,
+                              top: 6,
                               child: Image.asset(
                                 'assets/academics.png',
                                 width: 74,
@@ -315,7 +315,7 @@ class HomeWelcomeScreen extends StatelessWidget {
                                     const Icon(
                                       Icons.school,
                                       color: Colors.white,
-                                      size: 40,
+                                      size: 60,
                                     ),
                               ),
                             ),
