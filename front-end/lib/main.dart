@@ -15,6 +15,7 @@ import 'presentation/screens/sign_up_screen.dart';
 import 'presentation/screens/splash_screen.dart';
 import 'presentation/screens/student_life_screen.dart';
 import 'presentation/screens/verification_screen.dart';
+import 'presentation/screens/resource_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -77,13 +78,14 @@ class DiscoverKApp extends StatelessWidget {
         '/home': (context) => startupError == null
             ? const HomeWelcomeScreen()
             : StartupErrorPage(message: startupError!),
-        '/get_involved': (context) => const GetInvolvedScreen(),
-        '/academics': (context) => const AcademicsScreen(),
+        '/get_involved': (context) => GetInvolvedScreen(),
+        '/academics': (context) => AcademicsScreen(),
         '/search': (context) => const SearchScreen(),
         '/saved': (context) => const SavedScreen(),
         '/profile': (context) => const ProfileScreen(),
-        '/student_life': (context) => const StudentLifeScreen(),
-        '/living_at_k': (context) => const LivingAtKScreen(),
+        '/student_life': (context) => StudentLifeScreen(),
+        '/living_at_k': (context) => LivingAtKScreen(),
+        '/resource': (context) => const ResourceScreen(),
       },
     );
   }
