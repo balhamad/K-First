@@ -1,9 +1,30 @@
 import 'package:flutter/material.dart';
-
 import '../widgets/saved_page_button.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+typedef GetInvolvedRows = List<Map<String, dynamic>>;
+
+Future<GetInvolvedRows> _loadRows() async {
+  debugPrint('Loading Get Involved Rows');
+
+  final client = Supabase.instance.client;
+
+  debugPrint('Active session: ${client.auth.currentSession != null}',);
+  debugPrint('Current user loaded: ${client.auth.currentUser != null}',);
+
+  final rows = await client.from('Get Involved').select()
+      .order('id', ascending:true).order('resource_name', ascending:true);
+
+  debugPrint('Get Involved row count: ${rows.length}');
+  debugPrint('First row: ${rows.isEmpty ? 'none' : rows.first}');
+
+  return rows;
+}
 
 class GetInvolvedScreen extends StatelessWidget {
-  const GetInvolvedScreen({super.key});
+  GetInvolvedScreen({super.key}) : _getInvolvedFuture = _loadRows();
+
+  final Future<GetInvolvedRows> _getInvolvedFuture;
 
   @override
   Widget build(BuildContext context) {
@@ -40,62 +61,99 @@ class GetInvolvedScreen extends StatelessWidget {
           width: isWide ? 400 : screenSize.width,
           height: screenSize.height,
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: ListView(
-            physics: const BouncingScrollPhysics(),
-            children: [
-              const SizedBox(height: 12),
+          child: FutureBuilder<GetInvolvedRows>(
+            future: _getInvolvedFuture,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return Center(child: Text('Error loading cards ${snapshot.error}'));
+              }
+              if (!snapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
 
-              // 1. Handshake/Student Jobs
-              _buildCategoryCard(
-                title: 'Handshake/Student Jobs',
-                subtitle: 'On and off-campus roles',
-                imagePath: 'assets/handshake.png',
-                onTap: () {},
-              ),
+              final rows = snapshot.data!;
 
-              // 2. Financial Aid
-              _buildCategoryCard(
-                title: 'Financial Aid',
-                subtitle: 'Room 111 Mandelle Hall',
-                imagePath: 'assets/financial_aid.png',
-                onTap: () {},
-              ),
+              return ListView(
+                physics: const BouncingScrollPhysics(),
+                children: [
+                  const SizedBox(height: 12),
 
-              // 3. Hornet HQ
-              _buildCategoryCard(
-                title: 'Hornet HQ',
-                subtitle: 'Academic planning & portal',
-                imagePath: 'assets/hornet_hq.png',
-                onTap: () {},
-              ),
+                  if (rows.isEmpty)
+                    const Center(child: Text('No cards found.')),
 
-              // 4. CCPD
-              _buildCategoryCard(
-                title: 'CCPD - Center for Career and Professional Development',
-                subtitle: 'Room 102 Dewing Hall',
-                imagePath: 'assets/ccpd.png',
-                onTap: () {},
-              ),
-
-              // 5. CCE
-              _buildCategoryCard(
-                title: 'CCE - Center for Civic Engagement',
-                subtitle: 'Room 004 Dewing Hall',
-                imagePath: 'assets/cce.png',
-                onTap: () {},
-              ),
-
-              // 6. Social Justice
-              _buildCategoryCard(
-                title: 'Social Justice',
-                subtitle: 'Arcus Center',
-                imagePath: 'assets/social_justice.png',
-                onTap: () {},
-              ),
-
-              const SizedBox(height: 24),
-            ],
+                  ...rows.map((row) {
+                    return _buildCategoryCard(
+                      title: row['resource_name']?.toString() ?? 'Untitled',
+                      subtitle: row['resource_desc']?.toString() ?? '',
+                      imagePath: row['resource_icon_url']?.toString() ?? '',
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        '/resource',
+                        arguments: row,
+                      ),
+                    );
+                  },
+                  ),
+                ],
+              );
+            },
           ),
+          // child: ListView(
+          //   physics: const BouncingScrollPhysics(),
+          //   children: [
+          //     const SizedBox(height: 12),
+          //
+          //     // 1. Handshake/Student Jobs
+          //     _buildCategoryCard(
+          //       title: 'Handshake/Student Jobs',
+          //       subtitle: 'On and off-campus roles',
+          //       imagePath: 'assets/handshake.png',
+          //       onTap: () {},
+          //     ),
+          //
+          //     // 2. Financial Aid
+          //     _buildCategoryCard(
+          //       title: 'Financial Aid',
+          //       subtitle: 'Room 111 Mandelle Hall',
+          //       imagePath: 'assets/financial_aid.png',
+          //       onTap: () {},
+          //     ),
+          //
+          //     // 3. Hornet HQ
+          //     _buildCategoryCard(
+          //       title: 'Hornet HQ',
+          //       subtitle: 'Academic planning & portal',
+          //       imagePath: 'assets/hornet_hq.png',
+          //       onTap: () {},
+          //     ),
+          //
+          //     // 4. CCPD
+          //     _buildCategoryCard(
+          //       title: 'CCPD - Center for Career and Professional Development',
+          //       subtitle: 'Room 102 Dewing Hall',
+          //       imagePath: 'assets/ccpd.png',
+          //       onTap: () {},
+          //     ),
+          //
+          //     // 5. CCE
+          //     _buildCategoryCard(
+          //       title: 'CCE - Center for Civic Engagement',
+          //       subtitle: 'Room 004 Dewing Hall',
+          //       imagePath: 'assets/cce.png',
+          //       onTap: () {},
+          //     ),
+          //
+          //     // 6. Social Justice
+          //     _buildCategoryCard(
+          //       title: 'Social Justice',
+          //       subtitle: 'Arcus Center',
+          //       imagePath: 'assets/social_justice.png',
+          //       onTap: () {},
+          //     ),
+          //
+          //     const SizedBox(height: 24),
+          //   ],
+          // ),
         ),
       ),
     );
